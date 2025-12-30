@@ -36,10 +36,59 @@ h1 {
 }
 
 #app {
-  max-width: 1280px;
+  max-width: 600px;
   margin: 0 auto;
   padding: 2rem;
   text-align: center;
+}
+
+.form-container {
+  text-align: left;
+  margin-top: 2rem;
+}
+
+.input-group {
+  margin-bottom: 1rem;
+}
+
+.input-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+.input-group input {
+  width: 100%;
+  padding: 0.6em;
+  font-size: 1em;
+  font-family: inherit;
+  border-radius: 8px;
+  border: 1px solid #444;
+  background-color: #1a1a1a;
+  color: rgba(255, 255, 255, 0.87);
+  box-sizing: border-box;
+}
+
+.input-group input:focus {
+  outline: 2px solid #646cff;
+  border-color: transparent;
+}
+
+.error {
+  color: #ff6b6b;
+  font-size: 0.9em;
+  margin-top: 0.5rem;
+  min-height: 1.2em;
+}
+
+.button-group {
+  display: flex;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.button-group button {
+  flex: 1;
 }
 
 .logo {
@@ -91,6 +140,11 @@ button:focus-visible {
     color: #747bff;
   }
   button {
-    background-color: #f9f9f9;
+    background-color: #e9ecee;
+  }
+  .input-group input {
+    background-color: #ffffff;
+    color: #213547;
+    border-color: #ccc;
   }
 }
