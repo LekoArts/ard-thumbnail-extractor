@@ -1,5 +1,38 @@
 import './style.css'
 
+async function extractThumbnailFromWebpage(webpageUrl: string): Promise<string> {
+  // Call backend API to extract thumbnail URL
+  const response = await fetch('http://localhost:3000/api/extract-thumbnail', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ url: webpageUrl }),
+  })
+  
+  if (!response.ok) {
+    throw new Error('Failed to fetch thumbnail from backend')
+  }
+  
+  const data = await response.json()
+  
+  if (data.error) {
+    throw new Error(data.error)
+  }
+  
+  if (!data.thumbnailUrl) {
+    throw new Error('Could not find thumbnailUrl in webpage. Please use the direct image URL instead.')
+  }
+  
+  return data.thumbnailUrl
+}
+
+function isWebpageUrl(url: string): boolean {
+  // Check if it's a full ARD Mediathek webpage URL (not an image URL)
+  return url.startsWith('https://www.ardmediathek.de/') && 
+         !url.includes('/img?')
+}
+
 function extractDirectUrl(ardUrl: string, customWidth: number): string {
   // Extract the 'url' query parameter from the ARD URL
   const urlMatch = ardUrl.match(/[?&]url=([^&]+)/)
@@ -22,6 +55,17 @@ function extractDirectUrl(ardUrl: string, customWidth: number): string {
   return finalUrl
 }
 
+async function processArdUrl(ardUrl: string, customWidth: number): Promise<string> {
+  // If it's a webpage URL, try to extract the thumbnail URL from it
+  if (isWebpageUrl(ardUrl)) {
+    const thumbnailUrl = await extractThumbnailFromWebpage(ardUrl)
+    return extractDirectUrl(thumbnailUrl, customWidth)
+  }
+  
+  // Otherwise, process as direct image URL
+  return extractDirectUrl(ardUrl, customWidth)
+}
+
 // Get DOM elements
 const urlInput = document.querySelector<HTMLInputElement>('#ard-url')!
 const widthInput = document.querySelector<HTMLInputElement>('#custom-width')!
@@ -30,7 +74,7 @@ const directLinkBtn = document.querySelector<HTMLButtonElement>('#direct-link-bt
 const downloadBtn = document.querySelector<HTMLButtonElement>('#download-btn')!
 
 // Handle Direct Link button
-directLinkBtn.addEventListener('click', () => {
+directLinkBtn.addEventListener('click', async () => {
   try {
     const ardUrl = urlInput.value.trim()
     const customWidth = parseInt(widthInput.value, 10)
@@ -40,7 +84,12 @@ directLinkBtn.addEventListener('click', () => {
       return
     }
     
-    const directUrl = extractDirectUrl(ardUrl, customWidth)
+    // Show processing state for webpage URLs
+    if (isWebpageUrl(ardUrl)) {
+      errorMessage.textContent = 'Extracting image URL from webpage...'
+    }
+    
+    const directUrl = await processArdUrl(ardUrl, customWidth)
     errorMessage.textContent = ''
     
     // Open in new tab
@@ -61,7 +110,12 @@ downloadBtn.addEventListener('click', async () => {
       return
     }
     
-    const directUrl = extractDirectUrl(ardUrl, customWidth)
+    // Show processing state for webpage URLs
+    if (isWebpageUrl(ardUrl)) {
+      errorMessage.textContent = 'Extracting image URL from webpage...'
+    }
+    
+    const directUrl = await processArdUrl(ardUrl, customWidth)
     errorMessage.textContent = ''
     
     // Extract the ch parameter for unique filename
