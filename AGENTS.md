@@ -33,6 +33,7 @@ tsc --noEmit
 **Status**: No testing framework currently configured.
 
 To run tests once configured:
+
 ```bash
 # Run all tests
 pnpm test
@@ -70,27 +71,30 @@ TypeScript compiler provides some linting via strict mode. Consider adding ESLin
 ### Import Organization
 
 **Order of imports:**
+
 1. CSS imports (side-effect imports)
 2. Asset imports (SVG, images, fonts)
 3. External library imports (when added)
 4. Local module imports
 
 **Import style:**
+
 ```typescript
-// CSS imports (no binding)
-import './style.css'
+// Module imports (named imports preferred)
+import { setupCounter } from './counter.ts'
 
 // Asset imports (default import)
 import typescriptLogo from './typescript.svg'
-import viteLogo from '/vite.svg'  // Public folder uses absolute path
+// CSS imports (no binding)
+import './style.css'
 
-// Module imports (named imports preferred)
-import { setupCounter } from './counter.ts'
+import viteLogo from '/vite.svg' // Public folder uses absolute path
 
 // Always include .ts extension for TypeScript files (tsconfig allows this)
 ```
 
 **Key rules:**
+
 - Use named imports over default imports for modules
 - Include `.ts` extension in imports (enabled by `allowImportingTsExtensions`)
 - Use relative paths (`./`, `../`) for src directory
@@ -101,24 +105,27 @@ import { setupCounter } from './counter.ts'
 ### TypeScript Style
 
 **Type annotations:**
+
 - Always annotate function parameters: `function setup(element: HTMLButtonElement)`
 - Return types can be inferred for simple functions
 - Use type assertions for DOM queries: `document.querySelector<HTMLDivElement>('#app')`
 - Use non-null assertion (`!`) only when certain element exists
 
 **Type safety:**
+
 - Enable all strict mode checks (already configured)
 - No `any` types - use `unknown` if type is truly unknown
 - No type assertions unless absolutely necessary
 - Prefer interfaces over type aliases for object shapes
 
 **Modern TypeScript features:**
+
 ```typescript
 // Use const for immutable bindings
-const setCounter = (count: number) => { ... }
+function setCounter(count: number) {}
 
 // Use let for mutable variables
-let counter = 0
+const counter = 0
 
 // Template literals for string interpolation
 element.innerHTML = `count is ${counter}`
@@ -130,23 +137,26 @@ element.addEventListener('click', () => setCounter(counter + 1))
 ### Function Declarations
 
 **Exported functions:**
+
 ```typescript
 export function setupCounter(element: HTMLButtonElement) {
-  // ...
+	// ...
 }
 ```
 
 **Internal functions:**
+
 ```typescript
-const setCounter = (count: number) => {
-  // Arrow function for internal utilities
+function setCounter(count: number) {
+	// Arrow function for internal utilities
 }
 ```
 
 **Async functions:**
+
 ```typescript
 async function fetchData(url: string): Promise<Data> {
-  // Explicit Promise return type for async functions
+	// Explicit Promise return type for async functions
 }
 ```
 
@@ -155,6 +165,7 @@ async function fetchData(url: string): Promise<Data> {
 **Status**: Currently minimal error handling in codebase.
 
 **Best practices to follow:**
+
 - Use `try/catch` for async operations and external API calls
 - Validate user inputs before processing
 - Provide meaningful error messages
@@ -162,6 +173,7 @@ async function fetchData(url: string): Promise<Data> {
 - Replace non-null assertions (`!`) with proper null checks in production code
 
 **Example:**
+
 ```typescript
 // Avoid this (current pattern)
 setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
@@ -169,7 +181,7 @@ setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
 // Prefer this
 const counterElement = document.querySelector<HTMLButtonElement>('#counter')
 if (!counterElement) {
-  throw new Error('Counter element not found')
+	throw new Error('Counter element not found')
 }
 setupCounter(counterElement)
 ```
@@ -189,7 +201,7 @@ The project uses strict TypeScript configuration optimized for Vite:
 - **Target**: ES2022
 - **Module**: ESNext with bundler resolution
 - **Strict mode**: Enabled (all strict checks active)
-- **Additional linting**: 
+- **Additional linting**:
   - `noUnusedLocals: true` - No unused variables
   - `noUnusedParameters: true` - No unused function parameters
   - `noFallthroughCasesInSwitch: true` - Explicit fallthrough required
@@ -212,6 +224,7 @@ This AGENTS.md file serves as the primary guidance for AI coding agents.
 ## Common Patterns
 
 **DOM Manipulation:**
+
 ```typescript
 // Query with type assertion
 const app = document.querySelector<HTMLDivElement>('#app')
@@ -225,16 +238,18 @@ app.innerHTML = `
 ```
 
 **Event Listeners:**
+
 ```typescript
 element.addEventListener('click', () => {
-  // Handle click
+	// Handle click
 })
 ```
 
 **Module Exports:**
+
 ```typescript
 // Named exports
-export function setupFeature() { ... }
+export function setupFeature() {}
 export const CONSTANT = 42
 
 // Avoid default exports for utilities

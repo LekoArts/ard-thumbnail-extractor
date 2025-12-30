@@ -19,6 +19,7 @@ https://www.ardmediathek.de/img?imwidth=1280&url=https%3A%2F%2Fapi.ardmediathek.
 ```
 
 This application:
+
 1. Extracts the encoded `url` parameter
 2. Decodes the URL to reveal the direct API endpoint
 3. Replaces the `{width}` placeholder with your custom width
@@ -35,6 +36,7 @@ pnpm dev
 ```
 
 The application will be available at:
+
 - Frontend: http://localhost:5173
 - Backend API: http://localhost:3000
 
