@@ -5,19 +5,31 @@ This document provides essential information for AI coding agents working on the
 ## Project Overview
 
 - **Name**: ard-thumbnail-extractor
-- **Type**: Vite + TypeScript web application
+- **Type**: Full-stack web application (Vite frontend + Hono backend)
 - **Package Manager**: pnpm 10.23.0
 - **Build Tool**: Vite (using rolldown-vite@7.2.5 - experimental Rust-based bundler)
 - **TypeScript**: ~5.9.3
+- **Backend**: Hono web framework with @hono/node-server
+- **Dev Server**: tsx watch for backend hot reload
 
 ## Build, Lint, and Test Commands
+
+### Development
+
+```bash
+# Start both frontend and backend in parallel
+pnpm dev
+
+# Start only frontend (Vite dev server on port 5173)
+pnpm dev:vite
+
+# Start only backend (Hono server on port 3000)
+pnpm dev:server
+```
 
 ### Build Commands
 
 ```bash
-# Start development server with hot module replacement
-pnpm dev
-
 # Build for production (TypeScript compile + Vite build)
 pnpm build
 
@@ -28,38 +40,35 @@ pnpm preview
 tsc --noEmit
 ```
 
+### Linting
+
+```bash
+# Run ESLint with auto-fix (uses @antfu/eslint-config)
+pnpm lint
+```
+
+ESLint is configured with:
+- @antfu/eslint-config preset
+- Formatters enabled
+- Tab indentation
+- Single quotes
+- No semicolons
+
 ### Testing
 
 **Status**: No testing framework currently configured.
 
-To run tests once configured:
-
-```bash
-# Run all tests
-pnpm test
-
-# Run a single test file
-pnpm test path/to/test.spec.ts
-
-# Run tests in watch mode
-pnpm test --watch
-```
-
-### Linting
-
-**Status**: No linting tools currently configured.
-
-TypeScript compiler provides some linting via strict mode. Consider adding ESLint/Prettier if needed.
+When tests are added, use a framework like Vitest (recommended for Vite projects).
 
 ## Code Style Guidelines
 
 ### Formatting
 
-- **Indentation**: 2 spaces (no tabs)
-- **Semicolons**: NO semicolons (ASI style)
+- **Indentation**: Tabs (enforced by ESLint)
+- **Semicolons**: NO semicolons (enforced by ESLint)
 - **Quotes**: Single quotes for strings, backticks for template literals
-- **Line length**: No strict limit, but keep reasonable
-- **Trailing commas**: Not strictly enforced, use when it improves diffs
+- **Line length**: No strict limit, but keep reasonable (~100-120 chars)
+- **Trailing commas**: ES5 style (multiline objects/arrays)
 
 ### Naming Conventions
 
@@ -162,29 +171,30 @@ async function fetchData(url: string): Promise<Data> {
 
 ### Error Handling
 
-**Status**: Currently minimal error handling in codebase.
-
-**Best practices to follow:**
-
-- Use `try/catch` for async operations and external API calls
-- Validate user inputs before processing
-- Provide meaningful error messages
-- Avoid silent failures
-- Replace non-null assertions (`!`) with proper null checks in production code
-
-**Example:**
+**Current patterns in codebase:**
 
 ```typescript
-// Avoid this (current pattern)
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
-
-// Prefer this
-const counterElement = document.querySelector<HTMLButtonElement>('#counter')
-if (!counterElement) {
-	throw new Error('Counter element not found')
+// Try/catch for async operations
+try {
+	const response = await fetch(url)
+	if (!response.ok) {
+		throw new Error('Failed to fetch webpage')
+	}
+	// Process response...
 }
-setupCounter(counterElement)
+catch (error) {
+	errorMessage.textContent = error instanceof Error ? error.message : 'Invalid URL'
+}
 ```
+
+**Best practices:**
+
+- Always use `try/catch` for async operations and external API calls
+- Validate inputs early (check for empty strings, null values)
+- Provide user-friendly error messages
+- Use type guards: `error instanceof Error` before accessing `.message`
+- Non-null assertions (`!`) acceptable for DOM queries when element is guaranteed to exist
+- Return proper HTTP status codes in backend responses (400, 404, 500)
 
 ### File Organization
 
@@ -206,6 +216,7 @@ The project uses strict TypeScript configuration optimized for Vite:
   - `noUnusedParameters: true` - No unused function parameters
   - `noFallthroughCasesInSwitch: true` - Explicit fallthrough required
   - `verbatimModuleSyntax: true` - Preserve import/export syntax
+  - `noUncheckedSideEffectImports: true` - Enforce side-effect import syntax
 - **No emit**: Vite handles compilation, TypeScript only type-checks
 
 ## Git Workflow
@@ -255,10 +266,37 @@ export const CONSTANT = 42
 // Avoid default exports for utilities
 ```
 
+## Backend Architecture
+
+### Hono Server (server/index.ts)
+
+- Port: 3000
+- CORS enabled for frontend development
+- Endpoint: `POST /api/extract-thumbnail` - Extracts thumbnail URLs from ARD Mediathek pages
+
+**Pattern for API routes:**
+
+```typescript
+app.post('/api/endpoint', async (c) => {
+	try {
+		const { param } = await c.req.json()
+		// Validate input
+		if (!param) {
+			return c.json({ error: 'Param is required' }, 400)
+		}
+		// Process and return
+		return c.json({ result: data })
+	}
+	catch (error) {
+		return c.json({ error: error instanceof Error ? error.message : 'Error message' }, 500)
+	}
+})
+```
+
 ## Notes for Agents
 
-- This is a fresh starter project - infrastructure (tests, linting) needs setup
+- This is an active project with production code
 - Using experimental rolldown-vite bundler (Rust-based, faster than standard Vite)
-- No production code yet - feel free to establish patterns as project grows
+- Frontend fetches backend API at http://localhost:3000
 - Prioritize type safety and code clarity over cleverness
 - When in doubt, follow the patterns in existing code
