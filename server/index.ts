@@ -25,7 +25,7 @@ app.post('/api/extract-thumbnail', async (c) => {
 		const html = await response.text()
 
 		// Extract thumbnailUrl from meta tag
-		const metaMatch = html.match(/<meta\s+(?:property|itemprop)="thumbnailUrl"\s+content="([^"]+)"/)
+		const metaMatch = html.match(/<meta\s+(?:property|itemprop|name)="thumbnailUrl"\s+content="([^"]+)"/i)
 
 		if (!metaMatch || !metaMatch[1]) {
 			return c.json({

@@ -11,7 +11,8 @@ async function extractThumbnailFromWebpage(webpageUrl: string): Promise<string> 
 	})
 
 	if (!response.ok) {
-		throw new Error('Failed to fetch thumbnail from backend')
+		const errorData = await response.json().catch(() => null)
+		throw new Error(errorData?.error || `Backend error: ${response.status}`)
 	}
 
 	const data = await response.json()
